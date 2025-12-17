@@ -1,6 +1,6 @@
 {
   "name": "@dao3fun/react-motion",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "author": {
     "name": "神岛实验室",
@@ -9,7 +9,7 @@
   "contributors": [
     "冷鱼闲风"
   ],
-  "description": "适用于神岛 Arena 客户端 React UI 的轻量 motion 动画库",
+  "description": "适用于神岛 Arena 客户端的轻量 motion 动画库",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=20"
