@@ -1,0 +1,71 @@
+{
+  "name": "@dao3fun/react-motion",
+  "version": "0.1.0",
+  "type": "module",
+  "author": {
+    "name": "神岛实验室",
+    "url": "https://box3lab.com/"
+  },
+  "contributors": [
+    "冷鱼闲风"
+  ],
+  "description": "适用于神岛 Arena 客户端 React UI 的轻量 motion 动画库",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitee.com/box3lab/react-motion.git"
+  },
+  "bugs": {
+    "url": "https://gitee.com/box3lab/react-motion/issues"
+  },
+  "homepage": "https://docs.box3lab.com/arenapro/zh/react-motion/",
+  "scripts": {
+    "eslint:fix": "eslint --fix",
+    "prettier:write": "prettier . --write",
+    "tsc:client": "tsc -p client/tsconfig.json",
+    "tsc:check:client": "tsc -noEmit -p client/tsconfig.json",
+    "dev:client": "cross-env VITE_BUILD_TARGET=client vite build --mode development --watch",
+    "build:client": "cross-env VITE_BUILD_TARGET=client vite build --mode production",
+    "debug:client": "cross-env VITE_BUILD_TARGET=client vite build --mode debug",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.2",
+    "@types/react": "^18.3.1",
+    "ajv": "^8.17.1",
+    "cross-env": "^10.1.0",
+    "eslint": "^9.39.2",
+    "husky": "^9.1.7",
+    "prettier": "^3.7.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.50.0",
+    "vite": "^5.4.21",
+    "vite-plugin-arenapro-script": "^0.2.8",
+    "vite-plugin-checker": "^0.11.0",
+    "vite-plugin-dts": "^4.5.4",
+    "vite-tsconfig-paths": "^5.1.4"
+  },
+  "dependencies": {
+    "react": "18.3.1"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/types/index.d.ts"
+    }
+  },
+  "keywords": [
+    "神奇代码岛",
+    "dao3fun",
+    "box3lab",
+    "arenapro",
+    "react",
+    "motion"
+  ],
+  "files": [
+    "dist/**/*"
+  ]
+}
