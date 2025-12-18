@@ -1,26 +1,30 @@
-/**
- * motion 动画工具。
- *
- * @example
- * ```ts
- * import { useMotion } from '@dao3fun/react-motion';
- *
- * const [style, controls] = useMotion({
- *   to: [
- *     { value: { backgroundOpacity: 0 }, duration: 200 },
- *     { value: { backgroundOpacity: 1 }, duration: 300, ease: 'easeOut' },
- *   ],
- *   autoPlay: true,
- * });
- * ```
- */
 export type {
   EasingFn,
   EasingName,
   MotionController,
+  MotionPlayHandle,
   MotionKeyframe,
+  TimelineController,
   UseMotionOptions,
+  UseTimelineOptions,
 } from './motion/types';
 
 export { useMotion } from './motion/useMotion';
-export { useMotionGroup } from './motion/useMotionGroup';
+export { useMotionOrchestrator } from './motion/useMotionOrchestrator';
+export { useTimeline } from './motion/useTimeline';
+
+export { resolveEasing } from './motion/easing';
+export {
+  canonicalizeForStyle,
+  deepLerp,
+  normalizeForUpdate,
+} from './motion/interpolate';
+export { clampIndex, normalizeIndexes } from './motion/orchestratorIndexes';
+export {
+  cancelRun,
+  isActiveRun,
+  newRunHandle,
+  resolveRun,
+  type OrchestratorRunHandle,
+  type RunState,
+} from './motion/orchestratorRun';

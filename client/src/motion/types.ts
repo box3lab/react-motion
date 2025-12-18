@@ -21,7 +21,11 @@ export type EasingFn = (t: number) => number;
  */
 export type EasingName =
   | 'linear'
-  | 'sine'
+  | 'sineIn'
+  | 'sineOut'
+  | 'sineInOut'
+  | 'smoothstep'
+  | 'smootherstep'
   | 'easeInOut'
   | 'easeIn'
   | 'easeOut'
@@ -45,7 +49,16 @@ export type EasingName =
   | 'circInOut'
   | 'backIn'
   | 'backOut'
-  | 'backInOut';
+  | 'backInOut'
+  | 'bounceIn'
+  | 'bounceOut'
+  | 'bounceInOut'
+  | 'springIn'
+  | 'springOut'
+  | 'springInOut'
+  | 'elasticIn'
+  | 'elasticOut'
+  | 'elasticInOut';
 
 /**
  * 单个 motion 关键帧。
@@ -122,11 +135,70 @@ export type UseMotionOptions<T> = {
 };
 
 /**
- * {@link useMotionGroup} 需要的最小控制器接口。
+ * 一次“播放”的句柄。
+ *
+ * - `cancel()`：取消本次播放（通常用于组件卸载或开始新一轮播放时中断上一轮）。
+ * - `finished`：当播放自然结束 / 被取消 / 被 reset 时 resolve，并带上原因。
+ */
+export type MotionPlayHandle = {
+  cancel: () => void;
+  finished: Promise<{ reason: 'finished' | 'cancelled' | 'reset' }>;
+};
+
+/**
+ * {@link useMotionOrchestrator} 需要的最小控制器接口。
  *
  * @public
  */
 export type MotionController = {
+  /**
+   * 开始或继续播放。
+   */
+  play: () => MotionPlayHandle;
+  /**
+   * 暂停播放。
+   */
+  pause: () => void;
+  /**
+   * 重置到起始状态，并停止播放。
+   */
+  reset: () => void;
+  /**
+   * 设置整体进度（0~1）。
+   */
+  setProgress: (progress: number) => void;
+};
+
+/**
+ * {@link useTimeline} 的参数。
+ */
+export type UseTimelineOptions = {
+  /**
+   * 总时长（ms）。
+   */
+  duration: number;
+  /**
+   * 起播延迟（ms）。
+   */
+  delay?: number;
+  /**
+   * 是否自动播放。
+   */
+  autoPlay?: boolean;
+  /**
+   * 循环次数；`'infinite'` 表示无限循环。
+   */
+  loop?: number | 'infinite';
+  /**
+   * 是否往返播放（0->1->0）。
+   */
+  yoyo?: boolean;
+};
+
+/**
+ * {@link useTimeline} 的控制器。
+ */
+export type TimelineController = {
   /**
    * 开始或继续播放。
    */
@@ -140,7 +212,19 @@ export type MotionController = {
    */
   reset: () => void;
   /**
-   * 设置整体进度（0~1）。
+   * 跳转到指定进度（0~1），不会自动播放。
    */
-  setProgress: (progress: number) => void;
+  seekTo: (progress: number) => void;
+  /**
+   * 是否正在播放。
+   */
+  isPlaying: boolean;
+  /**
+   * 当前进度（0~1）。
+   */
+  progress: number;
+  /**
+   * 当前方向：`1` 正向，`-1` 反向（yoyo 时会切换）。
+   */
+  direction: number;
 };

@@ -7,5 +7,10 @@ export default {
       server: { entry: 'elements.ts' },
       enable: true,
     },
+    // bundle: {
+    //   client: { entry: 'app.tsx' },
+    //   server: { entry: 'App.ts' },
+    //   enable: true,
+    // },
   },
 } as IDao3Config;

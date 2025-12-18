@@ -12,7 +12,8 @@
 该包提供：
 
 - **`useMotion`**：基于关键帧的样式动画（支持缓动、循环、yoyo、外部进度驱动）。
-- **`useMotionGroup`**：批量管理多个 `useMotion` 的控制器。
+- **`useTimeline`**：轻量时间轴（setInterval 驱动），用于手动/自动推进进度。
+- **`useMotionOrchestrator`**：编排多个 motion（parallel/sequence/stagger），并返回可取消的播放句柄。
 
 ## 安装
 
