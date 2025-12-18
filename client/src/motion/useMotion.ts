@@ -201,14 +201,7 @@ export function useMotion<T extends UiRenderable>(
       easeFn: resolveEasing(frame.ease),
     }));
 
-    let frames: InternalFrame<T>[] = baseFrames;
-
-    if (yoyo && baseFrames.length > 1) {
-      const reversed: InternalFrame<T>[] = [...baseFrames]
-        .slice(0, -1)
-        .reverse();
-      frames = [...baseFrames, ...reversed];
-    }
+    const frames: InternalFrame<T>[] = baseFrames;
 
     const totalDuration = frames.reduce((acc, f) => acc + f.duration, 0);
 
@@ -265,27 +258,71 @@ export function useMotion<T extends UiRenderable>(
       const atStart = nextElapsed <= 0;
       const atEnd = nextElapsed >= full;
 
-      if (atStart || atEnd) {
-        const loopsLeft = loopsLeftRef.current;
-        const hasLoops =
-          loopsLeft === 'infinite' ||
-          (typeof loopsLeft === 'number' && loopsLeft > 0);
+      if (!atStart && !atEnd) {
+        return;
+      }
 
-        if (hasLoops) {
+      const loopsLeft = loopsLeftRef.current;
+      if (yoyo) {
+        if (atEnd && directionRef.current === 1) {
           if (typeof loopsLeft === 'number') {
-            loopsLeftRef.current = loopsLeft - 1;
+            const nextLoops = loopsLeft - 1;
+            loopsLeftRef.current = nextLoops;
+            if (nextLoops <= 0) {
+              isPlayingRef.current = false;
+              setIsPlaying(false);
+              resolvePlay('finished');
+              return;
+            }
           }
-          elapsedRef.current = directionRef.current === 1 ? 0 : full;
-          startedRef.current = false;
-          completedRef.current = false;
-          setProgressState(0);
-          applyAt(elapsedRef.current);
+
+          directionRef.current = -1;
+          setDirectionState(-1);
           return;
         }
+
+        if (atStart && directionRef.current === -1) {
+          if (typeof loopsLeft === 'number') {
+            const nextLoops = loopsLeft - 1;
+            loopsLeftRef.current = nextLoops;
+            if (nextLoops <= 0) {
+              isPlayingRef.current = false;
+              setIsPlaying(false);
+              resolvePlay('finished');
+              return;
+            }
+          }
+
+          directionRef.current = 1;
+          setDirectionState(1);
+          startedRef.current = false;
+          completedRef.current = false;
+          return;
+        }
+
+        return;
+      }
+
+      const canLoop =
+        loopsLeft === 'infinite' ||
+        (typeof loopsLeft === 'number' && loopsLeft > 0);
+
+      if (!canLoop) {
         isPlayingRef.current = false;
         setIsPlaying(false);
         resolvePlay('finished');
+        return;
       }
+
+      if (typeof loopsLeft === 'number') {
+        loopsLeftRef.current = loopsLeft - 1;
+      }
+
+      elapsedRef.current = directionRef.current === 1 ? 0 : full;
+      startedRef.current = false;
+      completedRef.current = false;
+      setProgressState(0);
+      applyAt(elapsedRef.current);
     };
 
     if (drivenProgress === undefined) {
