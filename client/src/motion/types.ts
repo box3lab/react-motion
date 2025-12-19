@@ -60,6 +60,18 @@ export type EasingName =
   | 'elasticOut'
   | 'elasticInOut';
 
+export type OffsetScaleConfig = {
+  /** 尺寸偏移量 */
+  offset?: Vec2;
+  /** 尺寸缩放比例(0-1) */
+  scale?: Vec2;
+};
+export type MotionKeyframeValue<T> = Partial<
+  Omit<Partial<T>, 'position' | 'size'> & {
+    position?: OffsetScaleConfig;
+    size?: OffsetScaleConfig;
+  }
+>;
 /**
  * 单个 motion 关键帧。
  *
@@ -75,7 +87,7 @@ export type MotionKeyframe<T> = {
   /**
    * 部分样式对象；只会对传入的字段做动画。
    */
-  value: Partial<T>;
+  value: MotionKeyframeValue<T>;
   /**
    * 该段动画的持续时间，单位为毫秒（ms）。
    */
@@ -146,6 +158,48 @@ export type MotionPlayHandle = {
 };
 
 /**
+ * {@link useMotion} 返回的控制器。
+ */
+export type UseMotionController = {
+  /**
+   * 开始或继续播放。
+   */
+  play: () => MotionPlayHandle;
+  /**
+   * 设置播放方向：`1` 正向，`-1` 反向。
+   */
+  reverse: (direction: number) => void;
+  /**
+   * 暂停播放。
+   */
+  pause: () => void;
+  /**
+   * 重置到起始状态，并停止播放。
+   */
+  reset: () => void;
+  /**
+   * 设置整体进度（0~1）。
+   */
+  setProgress: (progress: number) => void;
+  /**
+   * 跳到第 `index` 段片段的起点。
+   */
+  seekToSegment: (index: number) => void;
+  /**
+   * 是否正在播放。
+   */
+  isPlaying: boolean;
+  /**
+   * 当前整体进度（0~1）。
+   */
+  progress: number;
+  /**
+   * 当前方向：`1` 正向，`-1` 反向。
+   */
+  direction: number;
+};
+
+/**
  * {@link useMotionOrchestrator} 需要的最小控制器接口。
  *
  * @public
@@ -188,7 +242,7 @@ export type UseTimelineOptions = {
   /**
    * 循环次数；`'infinite'` 表示无限循环。
    */
-  loop?: number | 'infinite';
+  loop?: boolean | number | 'infinite';
   /**
    * 是否往返播放（0->1->0）。
    */

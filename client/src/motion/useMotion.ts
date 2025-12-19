@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 
 import type {
   EasingFn,
-  MotionPlayHandle,
   MotionKeyframe,
+  MotionKeyframeValue,
+  UseMotionController,
   UseMotionOptions,
 } from './types';
 
@@ -38,22 +39,9 @@ type InternalFrame<T> = MotionKeyframe<T> & {
  * ```
  *
  */
-export function useMotion<T extends UiRenderable>(
+export function useMotion<T>(
   options: UseMotionOptions<T>
-): [
-  Partial<T>,
-  {
-    play: () => MotionPlayHandle;
-    reverse: (direction: number) => void;
-    pause: () => void;
-    reset: () => void;
-    setProgress: (progress: number) => void;
-    seekToSegment: (index: number) => void;
-    isPlaying: boolean;
-    progress: number;
-    direction: number;
-  },
-] {
+): [Partial<T>, UseMotionController] {
   const {
     to,
     delay = 0,
@@ -78,9 +66,11 @@ export function useMotion<T extends UiRenderable>(
   const [isPlaying, setIsPlaying] = useState(autoPlay);
   const [direction, setDirectionState] = useState<number>(1);
 
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timerRef = useRef<ReturnType<typeof globalThis.setInterval> | null>(
+    null
+  );
   const framesRef = useRef<InternalFrame<T>[]>([]);
-  const fromValuesRef = useRef<Partial<T>[]>([]);
+  const fromValuesRef = useRef<MotionKeyframeValue<T>[]>([]);
   const totalDurationRef = useRef(0);
   const fullDurationRef = useRef(0);
   const delayRef = useRef(delay);
@@ -164,12 +154,15 @@ export function useMotion<T extends UiRenderable>(
         : Math.min(Math.max(localTime / frame.duration, 0), 1);
     const eased = frame.easeFn(ratio);
 
-    const nextStyle = deepLerp(from, frame.value, eased) as Partial<T>;
-    setStyle(nextStyle);
+    const nextStyle = deepLerp(from, frame.value, eased);
+    setStyle(nextStyle as Partial<T>);
     if (onUpdate) {
       const full = fullDurationRef.current || 1;
       const p = Math.min(Math.max(elapsed / full, 0), 1);
-      onUpdate({ progress: p, style: normalizeForUpdate(nextStyle) });
+      onUpdate({
+        progress: p,
+        style: normalizeForUpdate(nextStyle as Partial<T>),
+      });
     }
   };
 
@@ -205,12 +198,12 @@ export function useMotion<T extends UiRenderable>(
 
     const totalDuration = frames.reduce((acc, f) => acc + f.duration, 0);
 
-    const fromValues: Partial<T>[] = [];
+    const fromValues: MotionKeyframeValue<T>[] = [];
     for (let i = 0; i < frames.length; i++) {
       if (i === 0) {
-        fromValues[i] = frames[0].value as Partial<T>;
+        fromValues[i] = frames[0].value;
       } else {
-        fromValues[i] = frames[i - 1].value as Partial<T>;
+        fromValues[i] = frames[i - 1].value;
       }
     }
 
@@ -326,13 +319,13 @@ export function useMotion<T extends UiRenderable>(
     };
 
     if (drivenProgress === undefined) {
-      timerRef.current = setInterval(step, 16);
+      timerRef.current = globalThis.setInterval(step, 16);
     }
 
     return () => {
       cancelledRef.current = true;
       if (timerRef.current !== null) {
-        clearInterval(timerRef.current);
+        globalThis.clearInterval(timerRef.current);
       }
       timerRef.current = null;
 

@@ -18,17 +18,27 @@ export function useTimeline(
   options: UseTimelineOptions
 ): [number, TimelineController] {
   const { duration, delay = 0, autoPlay = false, loop, yoyo = false } = options;
+  let normalizedLoop: number | 'infinite' | undefined;
+  if (loop === true) {
+    normalizedLoop = 'infinite';
+  } else if (loop === false) {
+    normalizedLoop = undefined;
+  } else {
+    normalizedLoop = loop;
+  }
 
   const [progress, setProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(autoPlay);
   const [direction, setDirection] = useState<number>(1);
 
   // 用 ref 存放“可变且不希望触发 re-render”的状态，避免 interval 回调读到旧闭包。
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timerRef = useRef<ReturnType<typeof globalThis.setInterval> | null>(
+    null
+  );
   const elapsedRef = useRef(0);
   const isPlayingRef = useRef(autoPlay);
   const directionRef = useRef<number>(1);
-  const loopsLeftRef = useRef<number | 'infinite' | undefined>(loop);
+  const loopsLeftRef = useRef<number | 'infinite' | undefined>(normalizedLoop);
   const cancelledRef = useRef(false);
   const lastTickRef = useRef<number | null>(null);
 
@@ -36,7 +46,7 @@ export function useTimeline(
 
   const stopTimer = () => {
     if (timerRef.current !== null) {
-      clearInterval(timerRef.current);
+      globalThis.clearInterval(timerRef.current);
       timerRef.current = null;
     }
   };
@@ -104,7 +114,7 @@ export function useTimeline(
 
   useEffect(() => {
     cancelledRef.current = false;
-    loopsLeftRef.current = loop;
+    loopsLeftRef.current = normalizedLoop;
     isPlayingRef.current = autoPlay;
     setIsPlaying(autoPlay);
     setProgress(0);
@@ -113,7 +123,7 @@ export function useTimeline(
 
     if (autoPlay) {
       stopTimer();
-      timerRef.current = setInterval(tick, 16);
+      timerRef.current = globalThis.setInterval(tick, 16);
     }
 
     return () => {
@@ -131,7 +141,7 @@ export function useTimeline(
       setIsPlaying(true);
       lastTickRef.current = null;
       stopTimer();
-      timerRef.current = setInterval(tick, 16);
+      timerRef.current = globalThis.setInterval(tick, 16);
     }
   };
 
@@ -145,7 +155,7 @@ export function useTimeline(
 
   const reset = () => {
     pause();
-    loopsLeftRef.current = loop;
+    loopsLeftRef.current = normalizedLoop;
     elapsedRef.current = 0;
     lastTickRef.current = null;
     setProgress(0);

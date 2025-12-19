@@ -4,7 +4,10 @@ export type {
   MotionController,
   MotionPlayHandle,
   MotionKeyframe,
+  MotionKeyframeValue,
+  OffsetScaleConfig,
   TimelineController,
+  UseMotionController,
   UseMotionOptions,
   UseTimelineOptions,
 } from './motion/types';
